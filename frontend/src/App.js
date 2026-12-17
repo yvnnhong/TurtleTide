@@ -59,6 +59,9 @@ function App() {
           <Accordion title="What is STL?">
             STL (Seasonal-Trend decomposition using LOESS) breaks a time series into three parts: the long-term trend, the repeating seasonal pattern, and the leftover residual. Sea turtle sightings have strong yearly nesting cycles. STL removes those expected seasonal peaks first, so only the residual is checked. Months where the residual is more than 2 standard deviations from the mean are flagged as anomalous. This avoids marking normal nesting seasons as anomalies.
           </Accordion>
+          <Accordion title="Where STL Was Used">
+            The only thing STL was applied to was the monthly sighting counts, not GPS distance or individual locations. Every month’s normal was compared to the full multi-year STL data. STL learns the typical seasonal pattern for each month (what January usually looks like across all years, what February usually looks like, etc.), removes that pattern and the long-term trend, then checks whether that specific month’s leftover residual is unusually large compared with the normal residual variation. Those monthly counts came from the gold reporting table, which was aggregated from the cleaned silver sightings.
+          </Accordion>
           <Accordion title="Scale">
             The pipeline ingested 1.5M+ raw occurrence records across 4 species (roughly 500K per species). After deduplication on occurrence_id and removal of null coordinates, this reduced to roughly 102K clean sightings. At that volume pandas risks running out of memory on a single machine, and Delta Lake requires Spark to write the transaction log. PySpark on Dataproc was the right choice for that scale and allowed the architecture to handle the full OBIS dataset if needed.
           </Accordion>
