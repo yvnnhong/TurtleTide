@@ -9,3 +9,8 @@ logs/
 *.jar
 __pycache__/
 *.pyc
+frontend/node_modules/
+frontend/build/
+venv/
+*.pyc
+__pycache__/

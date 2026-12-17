@@ -1,0 +1,101 @@
+.App {
+  background-color: #0e1117;
+  color: #e0e0e0;
+  min-height: 100vh;
+  padding: 32px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+header {
+  margin-bottom: 32px;
+}
+
+h1 {
+  margin: 0 0 8px 0;
+  font-size: 2.2rem;
+  font-weight: 600;
+}
+
+header p {
+  margin: 0;
+  color: #888;
+}
+
+h2 {
+  margin: 32px 0 16px 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.filters {
+  background: #1a1f2e;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 32px;
+}
+
+.species-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.species-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.species-item input {
+  accent-color: #00b49c;
+}
+
+.common-name {
+  font-weight: 600;
+  color: #fff;
+}
+
+.scientific-name {
+  font-style: italic;
+  color: #aaa;
+  font-size: 0.9rem;
+}
+
+.map-wrapper {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #2a2f3e;
+}
+
+.stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  background: #1a1f2e;
+  padding: 20px 28px;
+  border-radius: 8px;
+  min-width: 160px;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #00b49c;
+}
+
+.stat-label {
+  color: #888;
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+
+.chart-wrapper {
+  background: #1a1f2e;
+  padding: 16px;
+  border-radius: 8px;
+}
