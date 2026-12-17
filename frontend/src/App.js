@@ -50,10 +50,10 @@ function App() {
       <div style={{ width: '28%', minWidth: '280px' }}>
         <header>
           <h1>TurtleTide</h1>
-          <Accordion title="Overview">
+          <Accordion title="Overview" defaultOpen={true}>
             TurtleTide tracks global sea turtle sightings from the OBIS REST API. It detects anomalous patterns by applying STL (Seasonal-Trend decomposition using LOESS) to monthly counts per ocean basin. The algorithm separates normal seasonal nesting cycles from unexpected residuals, then flags months where the residual exceeds 2 standard deviations.
           </Accordion>
-          <Accordion title="Technical Overview">
+          <Accordion title="Technical Overview" defaultOpen={true}>
             A weekly pipeline ingests occurrence records from the OBIS REST API, stores raw JSON in GCS, cleans and deduplicates it with PySpark on ephemeral Dataproc clusters into a Delta Lake silver layer, then models the data with dbt into BigQuery gold tables. STL decomposes monthly sighting counts into trend, seasonal, and residual components and flags basins where the residual exceeds 2 standard deviations. This page shows a static snapshot of the last data pull.
           </Accordion>
           <Accordion title="What is STL?">
@@ -100,10 +100,10 @@ function App() {
               style={{ height: '500px', width: '100%' }}
               scrollWheelZoom={true}
             >
-              <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
               {filtered.slice(0, 2000).map((d, i) => (
                 <CircleMarker
                   key={i}
