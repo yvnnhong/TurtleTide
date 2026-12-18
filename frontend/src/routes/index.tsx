@@ -100,9 +100,9 @@ export default function Home() {
           <p className="kicker">OBIS · static snapshot</p>
           <h1>TurtleTide</h1>
           <p className="lede">
-            Monthly sighting counts scored with STL, Seasonal-Trend decomposition using LOESS. Drag the start
-            year. The seasonal pattern, the anomaly list, and the bright map points recompute from that year
-            forward.
+            Sightings are scored with STL (Seasonal-Trend decomposition using LOESS). Drag the year to start
+            from then. Click a card to show or hide a species. The longest bar is the species with the most
+            sightings. Bright dots are unusual months.
           </p>
         </header>
 
@@ -120,9 +120,9 @@ export default function Home() {
                 aria-pressed={active}
                 onClick={() => toggleSpecies(species.scientific)}
               >
-                <p className="card-label">{active ? "In the STL window" : "Excluded"}</p>
+                <p className="card-label">{active ? "Showing" : "Hidden"}</p>
                 <p className="count">{numberFormat.format(count)}</p>
-                <p className="card-line">sightings since {startYear} for {species.common}</p>
+                <p className="card-line">{species.common} sightings since {startYear}</p>
                 <p className="latin">{species.scientific}</p>
                 <span className="meter"><span style={{ width: `${share}%` }} /></span>
               </button>
