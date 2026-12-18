@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Accordion } from "../components/Accordion";
 import { WorldMap, type MapPoint } from "../components/WorldMap";
 import { MONTHS, anomalyKey, detectAnomalies, type MonthlyRow } from "../lib/stl";
@@ -19,6 +19,10 @@ type Snapshot = {
   monthly: MonthlyRow[];
   points: MapPoint[];
 };
+
+type TipEntry = { dataKey?: string | number; value?: number | string; color?: string; name?: string };
+
+const LINE_COLORS = ["#66FCF1", "#9BE7A8", "#F0C95A", "#E7A0C9"];
 
 function expandSnapshot(raw: RawSnapshot): Snapshot {
   return {
@@ -43,6 +47,20 @@ function expandSnapshot(raw: RawSnapshot): Snapshot {
 
 const data = expandSnapshot(rawSnapshot as unknown as RawSnapshot);
 const numberFormat = new Intl.NumberFormat("en-US");
+
+function ChartTip({ active, label, payload }: { active?: boolean; label?: string | number; payload?: TipEntry[] }) {
+  const item = payload?.[0];
+  if (!active || !item || item.value == null || label == null) return null;
+  const [year, month] = String(label).split("-");
+  const count = Number(item.value);
+  return (
+    <div className="tip">
+      <p style={{ color: item.color }}>
+        In {MONTHS[Number(month) - 1]} {year}, {numberFormat.format(count)} {item.name} {count === 1 ? "turtle was" : "turtles were"} spotted.
+      </p>
+    </div>
+  );
+}
 
 export default function Home() {
   const [startYear, setStartYear] = useState(1980);
@@ -73,23 +91,25 @@ export default function Home() {
   }, [selected, startYear]);
   const chart = useMemo(() => {
     const active = new Set(selected);
-    const totals = new Map<string, number>();
+    const byMonth = new Map<string, Record<string, string | number>>();
     for (const row of data.monthly) {
       if (row.year < startYear || !active.has(row.species)) continue;
       const key = `${row.year}-${String(row.month).padStart(2, "0")}`;
-      totals.set(key, (totals.get(key) ?? 0) + row.count);
+      const entry = byMonth.get(key) ?? { label: key };
+      entry[row.species] = Number(entry[row.species] ?? 0) + row.count;
+      byMonth.set(key, entry);
     }
-    return [...totals.entries()]
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([label, sightings]) => ({ label, sightings }));
+    return [...byMonth.values()].sort((left, right) => String(left.label).localeCompare(String(right.label)));
   }, [selected, startYear]);
 
   const commonName = (scientific: string) =>
     data.species.find((species) => species.scientific === scientific)?.common ?? scientific;
 
   function toggleSpecies(scientific: string) {
-    setSelected((current) =>
-      current.includes(scientific) ? current.filter((name) => name !== scientific) : [...current, scientific],
+    setSelected((currentSelection) =>
+      currentSelection.includes(scientific)
+        ? currentSelection.filter((name) => name !== scientific)
+        : [...currentSelection, scientific],
     );
   }
 
@@ -148,7 +168,7 @@ export default function Home() {
             </div>
             <label className="panel slider">
               <span className="slider-row">
-                <span>STL start year</span>
+                <span>Count from</span>
                 <span className="year">{startYear}</span>
               </span>
               <input
@@ -157,65 +177,87 @@ export default function Home() {
                 max={maxStart}
                 value={Math.min(startYear, maxStart)}
                 onChange={(event) => setStartYear(Number(event.target.value))}
-                aria-valuetext={`STL window starts in ${startYear}`}
+                aria-valuetext={`Counts start in ${startYear}`}
               />
               <span className="ends"><span>1980</span><span>{maxStart}</span></span>
               <span className="note">
                 Seasonal pattern and anomalies are fit on every month from {startYear} through the last month with a normal reporting volume. Need at least two full years.
               </span>
             </label>
-            <section className="panel">
-              <div className="anomaly-head">
-                <h2>Anomalous months</h2>
-                <span className="meta">{anomalies.length}</span>
-              </div>
-              <ul className="anomaly-list">
-                {anomalies.length === 0 && (
-                  <li className="meta">No month in this window cleared the 2 standard deviation residual test.</li>
-                )}
-                {anomalies.slice(0, 80).map((item) => (
-                  <li key={anomalyKey(item.species, item.basin, item.year, item.month)}>
-                    <p>{commonName(item.species)} · {MONTHS[(item.month ?? 1) - 1]} {item.year}</p>
-                    <p className="meta">
-                      {item.basin} · {numberFormat.format(item.count)} sightings · {item.residual > 0 ? "above" : "below"} the seasonal pattern
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </aside>
-          <div className="side">
-            <section className="panel">
-              <div className="map-head">
-                <h2>Sighting locations</h2>
-                <p className="meta">Bright points are sightings in an anomalous month for that species and ocean basin.</p>
-              </div>
-              <div className="map-stage">
-                <WorldMap points={visiblePoints} anomalyKeys={anomalyKeys} />
-              </div>
-            </section>
-            <section className="panel chart">
-              <h2>Monthly sightings</h2>
-              <div className="chart-box">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chart} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                    <CartesianGrid stroke="#2c3846" strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      ticks={chart.filter((row) => row.label.endsWith("-01") && Number(row.label.slice(0, 4)) % 5 === 0).map((row) => row.label)}
-                      tickFormatter={(value: string) => value.slice(0, 4)}
-                      stroke="#2c3846"
-                      tick={{ fill: "#8d939c", fontSize: 11 }}
-                      interval={0}
-                    />
-                    <YAxis stroke="#2c3846" tick={{ fill: "#8d939c", fontSize: 11 }} width={40} />
-                    <Tooltip contentStyle={{ background: "#1f2833", border: "1px solid #2c3846", color: "#c5c6c7", fontSize: 12 }} />
-                    <Area type="monotone" dataKey="sightings" stroke="#66fcf1" fill="#45a29e" fillOpacity={0.28} strokeWidth={1.5} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </section>
-          </div>
+          <section className="panel">
+            <div className="map-head">
+              <h2>Sighting locations</h2>
+              <p className="meta">Bright points are sightings in an anomalous month for that species and ocean basin.</p>
+            </div>
+            <div className="map-stage">
+              <WorldMap points={visiblePoints} anomalyKeys={anomalyKeys} />
+            </div>
+          </section>
+        </div>
+
+        <div className="split">
+          <section className="panel chart">
+            <h2>Monthly sightings</h2>
+            <ul className="legend">
+              {data.species.map((species, index) => (
+                <li key={species.scientific} className={selected.includes(species.scientific) ? "" : "off"}>
+                  <span style={{ background: LINE_COLORS[index] }} />
+                  {species.common}
+                </li>
+              ))}
+            </ul>
+            <div className="chart-box">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chart} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                  <CartesianGrid stroke="#2c3846" strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="label"
+                    ticks={chart.filter((row) => String(row.label).endsWith("-01") && Number(String(row.label).slice(0, 4)) % 5 === 0).map((row) => String(row.label))}
+                    tickFormatter={(value: string) => value.slice(0, 4)}
+                    stroke="#2c3846"
+                    tick={{ fill: "#8d939c", fontSize: 11 }}
+                    interval={0}
+                  />
+                  <YAxis stroke="#2c3846" tick={{ fill: "#8d939c", fontSize: 11 }} width={40} />
+                  <Tooltip shared={false} content={<ChartTip />} />
+                  {data.species.map((species, index) =>
+                    selected.includes(species.scientific) ? (
+                      <Line
+                        key={species.scientific}
+                        type="monotone"
+                        dataKey={species.scientific}
+                        name={species.common}
+                        stroke={LINE_COLORS[index]}
+                        strokeWidth={1.7}
+                        dot={false}
+                        activeDot={{ r: 4 }}
+                      />
+                    ) : null,
+                  )}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+          <section className="panel anomalies">
+            <div className="anomaly-head">
+              <h2>Anomalous months</h2>
+              <span className="meta">{anomalies.length}</span>
+            </div>
+            <ul className="anomaly-list">
+              {anomalies.length === 0 && (
+                <li className="meta">No month in this window cleared the 2 standard deviation residual test.</li>
+              )}
+              {anomalies.slice(0, 80).map((item) => (
+                <li key={anomalyKey(item.species, item.basin, item.year, item.month)}>
+                  <p>{commonName(item.species)} · {MONTHS[(item.month ?? 1) - 1]} {item.year}</p>
+                  <p className="meta">
+                    {item.basin} · {numberFormat.format(item.count)} sightings · {item.residual > 0 ? "above" : "below"} the seasonal pattern
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
         <footer>
