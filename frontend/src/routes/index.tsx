@@ -66,7 +66,7 @@ export default function Home() {
   const [startYear, setStartYear] = useState(1980);
   const [selected, setSelected] = useState<string[]>(() => data.species.map((species) => species.scientific));
   const endYear = useMemo(() => data.monthly.reduce((max, row) => Math.max(max, row.year), 1980), []);
-  const maxStart = Math.max(1980, endYear - 1);
+  const maxStart = Math.max(1950, endYear - 1);
 
   const countsSince = useMemo(() => {
     const totals = new Map<string, number>();
@@ -173,13 +173,13 @@ export default function Home() {
               </span>
               <input
                 type="range"
-                min={1980}
+                min={1950}
                 max={maxStart}
                 value={Math.min(startYear, maxStart)}
                 onChange={(event) => setStartYear(Number(event.target.value))}
                 aria-valuetext={`Counts start in ${startYear}`}
               />
-              <span className="ends"><span>1980</span><span>{maxStart}</span></span>
+              <span className="ends"><span>1950</span><span>{maxStart}</span></span>
               <span className="note">
                 Seasonal pattern and anomalies are fit on every month from {startYear} through the last month with a normal reporting volume. Need at least two full years.
               </span>
