@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { geoGraticule, geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
-import landTopology from "@/data/countries-110m.json";
-import { anomalyKey } from "@/lib/stl";
+import landTopology from "../data/countries-110m.json";
+import { anomalyKey } from "../lib/stl";
 
 const WIDTH = 960;
 const HEIGHT = 520;
@@ -81,7 +81,7 @@ export function WorldMap({ points, anomalyKeys }: WorldMapProps) {
   }, [points, anomalyKeys]);
 
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-full w-full" role="img" aria-label="Sea turtle sighting map">
+    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="map-svg" role="img" aria-label="Sea turtle sighting map">
       <defs>
         <filter id="anomaly-glow" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2.4" result="blur" />
@@ -91,11 +91,11 @@ export function WorldMap({ points, anomalyKeys }: WorldMapProps) {
           </feMerge>
         </filter>
       </defs>
-      <rect width={WIDTH} height={HEIGHT} className="fill-bg" />
-      <path d={MAP.grid} className="fill-none stroke-line" strokeWidth={0.6} opacity={0.7} />
-      <path d={MAP.land} className="fill-land stroke-land-edge" strokeWidth={0.6} />
-      <path d={paths.quiet} className="fill-accent-dim" opacity={0.72} />
-      <path d={paths.flagged} className="fill-accent" filter="url(#anomaly-glow)" />
+      <rect width={WIDTH} height={HEIGHT} className="fill-ocean" />
+      <path d={MAP.grid} className="stroke-grid" strokeWidth={0.6} opacity={0.7} />
+      <path d={MAP.land} className="fill-land" strokeWidth={0.6} />
+      <path d={paths.quiet} className="fill-quiet" opacity={0.72} />
+      <path d={paths.flagged} className="fill-hot" filter="url(#anomaly-glow)" />
     </svg>
   );
 }
