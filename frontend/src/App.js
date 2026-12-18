@@ -20,20 +20,20 @@ function App() {
   const [selectedSpecies, setSelectedSpecies] = useState([]);
   const [speciesList, setSpeciesList] = useState([]);
 
-  useEffect(() => {
-    fetch('/sightings.json')
-      .then(res => res.json())
-      .then(data => {
-        setSightings(data);
-        const unique = [...new Set(data.map(d => d.scientific_name))];
-        setSpeciesList(unique);
-        setSelectedSpecies(unique);
-      });
+useEffect(() => {
+  fetch('/historical_sightings.json')
+    .then(res => res.json())
+    .then(data => {
+      setSightings(data);
+      const unique = [...new Set(data.map(d => d.scientific_name))];
+      setSpeciesList(unique);
+      setSelectedSpecies(unique);
+    });
 
-    fetch('/anomalies.json')
-      .then(res => res.json())
-      .then(data => setAnomalies(data));
-  }, []);
+  fetch('/anomalies.json')
+    .then(res => res.json())
+    .then(data => setAnomalies(data));
+}, []);
 
   const filtered = sightings.filter(d => selectedSpecies.includes(d.scientific_name));
   const avgSST = filtered.reduce((sum, d) => sum + (parseFloat(d.sea_surface_temp) || 0), 0) / (filtered.length || 1);

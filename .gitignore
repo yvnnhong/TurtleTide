@@ -14,3 +14,5 @@ frontend/build/
 venv/
 *.pyc
 __pycache__/
+
+historical_sightings.json

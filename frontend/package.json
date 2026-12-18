@@ -7,13 +7,17 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^13.5.0",
+    "d3-geo": "^3.1.2",
     "leaflet": "^1.9.4",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-leaflet": "^5.0.0",
     "react-scripts": "5.0.1",
     "recharts": "^3.11.3",
-    "web-vitals": "^2.1.4"
+    "topojson-client": "^3.1.0",
+    "web-vitals": "^2.1.4",
+    "world-atlas": "^2.0.2"
   },
   "scripts": {
     "start": "react-scripts start",
